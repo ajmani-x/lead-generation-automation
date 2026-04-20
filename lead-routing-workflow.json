@@ -1,0 +1,183 @@
+{
+  "name": "Airtable Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Enter your details",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Enter your name" },
+            { "fieldLabel": "Enter your age" },
+            { "fieldLabel": "Enter your mobile number (+91)" },
+            {
+              "fieldLabel": "Enter your profession",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "Graphic Designer" },
+                  { "option": "Software Developer" },
+                  { "option": "AI Engineer" }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [0, 80],
+      "id": "665e2f8a-9d5d-4bee-bca8-e68442f8feef",
+      "name": "On form submission",
+      "webhookId": "a4f7f931-939f-43c5-bc85-62c3ac87d5c0"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appmFgnmZcP64WSyV",
+          "mode": "list"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl2aUV1PU0FCl88h",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Enter your name'] }}",
+            "Age": "={{ $json['Enter your age'] }}",
+            "Mobile Number": "={{ $json['Enter your mobile number (+91)'] }}",
+            "Profession": "={{ $json['Enter your profession'] }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [224, 80],
+      "id": "e5951078-1c09-4390-b709-84dce795f8dc",
+      "name": "Create a record"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fields.Profession }}",
+                    "rightValue": "Graphic Designer",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fields.Profession }}",
+                    "rightValue": "Software Developer",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fields.Profession }}",
+                    "rightValue": "AI Engineer",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [448, 64],
+      "id": "32dc18d8-3698-4f6f-bf6f-3cbc6b3ee541",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Rating": 3
+          },
+          "matchingColumns": ["id"]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [672, -112],
+      "id": "33155796-9cc9-45f9-8fd1-7a493cae3b15",
+      "name": "Graphic Designer"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Rating": 4
+          },
+          "matchingColumns": ["id"]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [672, 80],
+      "id": "0da25c1d-3930-4d26-ad81-529b2c145b11",
+      "name": "Software Developer"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Rating": 5
+          },
+          "matchingColumns": ["id"]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [672, 272],
+      "id": "106b10da-b767-46b4-bfe0-abf669f91874",
+      "name": "AI Engineer"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [[{ "node": "Create a record", "type": "main", "index": 0 }]]
+    },
+    "Create a record": {
+      "main": [[{ "node": "Switch", "type": "main", "index": 0 }]]
+    },
+    "Switch": {
+      "main": [
+        [{ "node": "Graphic Designer", "type": "main", "index": 0 }],
+        [{ "node": "Software Developer", "type": "main", "index": 0 }],
+        [{ "node": "AI Engineer", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
